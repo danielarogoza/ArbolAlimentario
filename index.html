@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2d6a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Árbol Alimentación">
+<title>🌳 Árbol de Alimentación</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --g-dark:   #1b4332;
+    --g-mid:    #2d6a4f;
+    --g-accent: #40916c;
+    --g-light:  #74c69d;
+    --g-pale:   #d8f3dc;
+    --g-bg:     #f0f7f2;
+    --brown:    #6d4c41;
+    --white:    #ffffff;
+    --text:     #1a1a1a;
+    --text2:    #555;
+    --border:   #e8f0eb;
+    --radius:   18px;
+    --shadow:   0 2px 16px rgba(27,67,50,.10);
+  }
+
+  html { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--g-bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(160deg, var(--g-dark) 0%, var(--g-accent) 100%);
+    color: #fff;
+    padding: 18px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 12px rgba(27,67,50,.3);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .header h1 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.4px;
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    opacity: .75;
+    margin-bottom: 14px;
+    padding-left: 2px;
+  }
+
+  /* ── WEEK TABS ── */
+  .week-tabs {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 14px;
+  }
+
+  .wtab {
+    flex: 1;
+    padding: 8px 2px;
+    border: none;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255,255,255,.15);
+    color: rgba(255,255,255,.65);
+    transition: background .18s, color .18s;
+    letter-spacing: .2px;
+  }
+
+  .wtab.active {
+    background: #fff;
+    color: var(--g-dark);
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 6px;
+  }
+
+  .week-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--g-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-regen {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 22px;
+    background: var(--g-accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(64,145,108,.35);
+    transition: transform .15s, box-shadow .15s;
+  }
+
+  .btn-regen:active { transform: scale(.95); box-shadow: none; }
+
+  /* ── CARDS AREA ── */
+  .cards {
+    flex: 1;
+    padding: 8px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeUp .25s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-head {
+    background: linear-gradient(90deg, var(--g-dark), var(--g-mid));
+    color: #fff;
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .day-name {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+  }
+
+  .sem-badge {
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(255,255,255,.2);
+    padding: 3px 9px;
+    border-radius: 12px;
+    letter-spacing: .3px;
+  }
+
+  /* ── MEAL ROW ── */
+  .meal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meal-row:last-of-type { border-bottom: none; }
+
+  .meal-icon {
+    font-size: 19px;
+    width: 26px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .meal-body { flex: 1; min-width: 0; }
+
+  .meal-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: var(--g-dark);
+    margin-bottom: 5px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    max-width: 100%;
+  }
+
+  .chip-letter {
+    font-weight: 900;
+    font-size: 10px;
+    opacity: .65;
+    flex-shrink: 0;
+    font-variant: small-caps;
+  }
+
+  .chip-food { word-break: break-word; }
+
+  /* ── SPORT ── */
+  .sport-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-top: 2px solid var(--border);
+    background: #fafcfa;
+  }
+
+  .sport-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  .sport-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .sp-cardio  { background: #e63946; }
+  .sp-fuerza  { background: #5c35a0; }
+  .sp-descanso{ background: #adb5bd; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 12px 16px;
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--white);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RULES PANEL ── */
+  .rules-toggle {
+    margin: 0 14px 14px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--g-pale);
+    color: var(--g-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    width: calc(100% - 28px);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rules-panel {
+    margin: 0 14px 14px;
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: none;
+  }
+
+  .rules-panel.open { display: block; }
+
+  .rules-section { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .rules-section:last-child { border-bottom: none; }
+
+  .rules-meal {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--g-dark);
+    margin-bottom: 6px;
+  }
+
+  .rules-list { list-style: none; }
+
+  .rules-list li {
+    font-size: 12px;
+    color: var(--text2);
+    padding: 2px 0;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .rules-list li::before { content: "·"; color: var(--g-accent); font-weight: 900; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-top">
+    <span style="font-size:28px">🌳</span>
+    <h1>Árbol de Alimentación</h1>
+  </div>
+  <p class="header-sub">Planificación nutricional · 4 semanas</p>
+  <div class="week-tabs">
+    <button class="wtab active" onclick="selectWeek(0)">Sem 1</button>
+    <button class="wtab"        onclick="selectWeek(1)">Sem 2</button>
+    <button class="wtab"        onclick="selectWeek(2)">Sem 3</button>
+    <button class="wtab"        onclick="selectWeek(3)">Sem 4</button>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <span class="week-label" id="weekLabel">📅 Semana 1</span>
+  <button class="btn-regen" onclick="regenWeek()">↻ Regenerar</button>
+</div>
+
+<!-- RULES TOGGLE -->
+<button class="rules-toggle" onclick="toggleRules()">
+  📋 Reglas del árbol
+  <span id="rulesArrow">▼</span>
+</button>
+<div class="rules-panel" id="rulesPanel">
+  <div class="rules-section">
+    <div class="rules-meal">☀️ Desayuno</div>
+    <ul class="rules-list">
+      <li>Elegir 2 de los 4 grupos: lácteos (A·B·C), aguacate/tomate (G·Tomate), fiambre/vegetal (O·M), cereal (U·V·W·WW)</li>
+    </ul>
+  </div>
+  <div class="rules-section">
+    <div class="rules-meal">🍎 Almuerzo</div>
+    <ul class="rules-list">
+      <li>Fruta: cítricos (D) o frutos rojos (E) — libre elección</li>
+    </ul>
+  </div>
+  <div class="rules-section">
+    <div class="rules-meal">🍽️ Comida</div>
+    <ul class="rules-list">
+      <li>Verduras H·I·J·K siempre presentes</li>
+      <li>+ 1 grupo: tubérculos Y·L / cereal U·V·W·WW / proteína N·Ñ·P·Q·R·S·T</li>
+      <li>L (tubérculo) máx 1 vez/semana</li>
+      <li>Cereal (U·V·W·WW) máx 2 veces/semana</li>
+      <li>Ñ (ternera magra) mín 1 vez/semana</li>
+      <li>P o Q (pescado azul) mín 1 vez/semana</li>
+    </ul>
+  </div>
+  <div class="rules-section">
+    <div class="rules-meal">🫐 Merienda</div>
+    <ul class="rules-list">
+      <li>Yogur proteínas CH (Milbona Lidl o griego 0%)</li>
+    </ul>
+  </div>
+  <div class="rules-section">
+    <div class="rules-meal">🌙 Cena</div>
+    <ul class="rules-list">
+      <li>Verduras H·I·J siempre presentes</li>
+      <li>+ 1 grupo: proteína vegetal/huevo (M·Huevo) / carne (N·O) / pescado (P·Q·R·S·T)</li>
+      <li>Huevo mín 5 veces/semana</li>
+      <li>O (fiambre) máx 1 vez/semana</li>
+      <li>P o Q (pescado azul) máx 1 vez/semana</li>
+    </ul>
+  </div>
+  <div class="rules-section">
+    <div class="rules-meal">🏃 Deporte</div>
+    <ul class="rules-list">
+      <li>Cardio: 2 veces/semana</li>
+      <li>Fuerza (brazos / piernas / abdominales): 2 veces/semana</li>
+      <li>Descanso: 3 días/semana</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CARDS AREA -->
+<main class="cards" id="cards"></main>
+
+<footer class="footer">
+  Carlos Díaz Nutrición · www.carlosdiaznutricion.com
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+// ABECEDARIO ALIMENTARIO
+// ═══════════════════════════════════════════════════
+const ABC = {
+  'A':     { name:'Leche desnatada S/L',      foods:['Leche desnatada sin lactosa'],                                                      bg:'#dbeafe', tc:'#1e40af' },
+  'B':     { name:'Yogur desnatado / Kéfir',  foods:['Yogur desnatado sin lactosa','Kéfir'],                                              bg:'#dbeafe', tc:'#1e40af' },
+  'C':     { name:'Bebida vegetal light',     foods:['Bebida de soja light','Bebida de avena light','Bebida de arroz light','Bebida de almendra light'], bg:'#dbeafe', tc:'#1e40af' },
+  'CH':    { name:'Yogur proteínas',          foods:['Yogur Milbona proteínas (Lidl)','Yogur griego 0%'],                                  bg:'#dbeafe', tc:'#1e40af' },
+  'D':     { name:'Cítricos y kiwi',          foods:['Naranja','Mandarina','Pomelo','Kiwi','Piña'],                                        bg:'#fef9c3', tc:'#854d0e' },
+  'E':     { name:'Frutos rojos',             foods:['Granada','Fresas','Frambuesas','Arándanos','Cerezas'],                               bg:'#fce7f3', tc:'#9d174d' },
+  'F':     { name:'Frutas de hueso',          foods:['Manzana','Pera','Melocotón','Paraguaya','Albaricoque','Kaki'],                       bg:'#fef9c3', tc:'#854d0e' },
+  'G':     { name:'Aguacate',                 foods:['Aguacate'],                                                                          bg:'#dcfce7', tc:'#14532d' },
+  'H':     { name:'Verduras de hoja',         foods:['Acelgas salteadas','Espinacas','Calabacín','Berenjena','Puerros','Apio'],             bg:'#dcfce7', tc:'#14532d' },
+  'I':     { name:'Verduras frescas',         foods:['Ensalada de hoja verde','Brotes de soja','Pepino','Tomate fresco'],                  bg:'#dcfce7', tc:'#14532d' },
+  'J':     { name:'Verduras cocinadas',       foods:['Judías verdes','Alcachofas','Zanahoria al vapor','Calabaza asada'],                  bg:'#dcfce7', tc:'#14532d' },
+  'K':     { name:'Crucíferas',               foods:['Brócoli al vapor','Kale rehogado','Bimi a la plancha'],                              bg:'#dcfce7', tc:'#14532d' },
+  'L':     { name:'Tubérculos ⚠️ máx 1×sem', foods:['Patata cocida','Batata asada','Boniato al horno'],                                   bg:'#ffedd5', tc:'#9a3412' },
+  'LL':    { name:'Setas y espárragos',       foods:['Champiñones salteados','Setas variadas','Espárragos blancos'],                       bg:'#dcfce7', tc:'#14532d' },
+  'M':     { name:'Proteína vegetal',         foods:['Tofu a la plancha','Tempeh'],                                                        bg:'#f3e8ff', tc:'#581c87' },
+  'HUEVO': { name:'Huevo ✓ mín 5×sem',       foods:['Tortilla de 2 huevos','Huevos cocidos','Huevo a la plancha','Huevo poché','Revuelto de huevo'], bg:'#fef9c3', tc:'#854d0e' },
+  'N':     { name:'Carnes blancas',           foods:['Pechuga de pavo a la plancha','Pechuga de pollo al horno','Conejo al horno'],        bg:'#fce7f3', tc:'#831843' },
+  'Ñ':     { name:'Ternera magra ✓ mín 1×sem',foods:['Filete de ternera magra a la plancha','Ternera magra al horno'],                    bg:'#fce7f3', tc:'#831843' },
+  'O':     { name:'Fiambre magro ⚠️ máx 1×sem',foods:['Fiambre de pavo 90%','Lacón','Jamón serrano'],                                    bg:'#fce7f3', tc:'#831843' },
+  'P':     { name:'Pescado azul pequeño',     foods:['Sardinas a la plancha','Caballa al horno','Boquerones','Chicharro','Anchoas'],        bg:'#e0f2fe', tc:'#075985' },
+  'Q':     { name:'Pescado azul grande',      foods:['Salmón a la plancha','Atún fresco','Bonito al horno','Trucha','Emperador'],           bg:'#e0f2fe', tc:'#075985' },
+  'R':     { name:'Pescado blanco',           foods:['Merluza al horno','Dorada a la sal','Lubina al vapor','Lenguado','Bacalao','Rape'],   bg:'#e0f2fe', tc:'#0c4a6e' },
+  'S':     { name:'Mariscos',                 foods:['Gambas a la plancha','Langostinos al ajillo','Mejillones al vapor','Almejas','Berberechos'], bg:'#e0f2fe', tc:'#0c4a6e' },
+  'T':     { name:'Cefalópodos',              foods:['Pulpo a la gallega','Sepia a la plancha','Calamar a la romana','Chipirón'],           bg:'#e0f2fe', tc:'#0c4a6e' },
+  'U':     { name:'Pan / cereales integrales',foods:['Pan de centeno','Pan de espelta','Pan de trigo sarraceno','Cereales de espelta'],     bg:'#ede9fe', tc:'#4c1d95' },
+  'V':     { name:'Pasta de trigo sarraceno', foods:['Pasta de trigo sarraceno','Fideos de trigo sarraceno'],                              bg:'#ede9fe', tc:'#4c1d95' },
+  'W':     { name:'Arroz y derivados',        foods:['Arroz integral','Pasta de arroz','Fideos de arroz','Tortitas de arroz'],             bg:'#ede9fe', tc:'#4c1d95' },
+  'WW':    { name:'Maíz / Avena',             foods:['Copos de avena','Tortitas de maíz','Muesli sarraceno'],                              bg:'#ede9fe', tc:'#4c1d95' },
+  'X':     { name:'Legumbres (bote)',         foods:['Alubias de bote (bien lavadas)','Garbanzos de bote','Lentejas rojas','Lenteja cocida'], bg:'#fef3c7', tc:'#78350f' },
+  'Y':     { name:'Quinoa / Couscous',        foods:['Quinoa','Couscous'],                                                                 bg:'#ede9fe', tc:'#4c1d95' },
+  'Z':     { name:'Legumbres frescas',        foods:['Guisantes frescos','Habas'],                                                         bg:'#dcfce7', tc:'#14532d' },
+  'TOMATE':{ name:'Tomate',                   foods:['Tomate cherry','Tomate en rodajas','Tomate triturado natural'],                      bg:'#fce7f3', tc:'#9d174d' },
+};
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+const rnd  = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuf = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+function food(letter) {
+  const e = ABC[letter];
+  if (!e) return { letter, food: letter, bg: '#f1f5f9', tc: '#475569' };
+  return { letter, food: rnd(e.foods), name: e.name, bg: e.bg, tc: e.tc };
+}
+
+// ═══════════════════════════════════════════════════
+// MEAL GENERATORS
+// ═══════════════════════════════════════════════════
+function mkDesayuno() {
+  const groups = [
+    ['A','B','C'],
+    ['G','TOMATE'],
+    ['O','M'],
+    ['U','V','W','WW'],
+  ];
+  return shuf([0,1,2,3]).slice(0,2).map(i => food(rnd(groups[i])));
+}
+
+function mkAlmuerzo() { return [food(rnd(['D','E']))]; }
+
+function mkMerienda() { return [food('CH')]; }
+
+// ═══════════════════════════════════════════════════
+// WEEK GENERATOR — satisface todos los constraints
+// ═══════════════════════════════════════════════════
+function generateWeek(n) {
+  const NAMES = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+  // ── CENA: Huevo ≥5, O ≤1, PQ ≤1 ─────────────────
+  const cOrder = shuf([0,1,2,3,4,5,6]);
+  const huevoDays = new Set(cOrder.slice(0,5));   // exactamente 5 días con huevo
+  const noHuevo   = cOrder.slice(5);               // 2 días libres
+
+  const cenaExtra = {};
+  huevoDays.forEach(d => { cenaExtra[d] = food('HUEVO'); });
+
+  let oUsed=0, pqCena=0;
+  noHuevo.forEach(d => {
+    const pool = ['N'];
+    if (oUsed  < 1) pool.push('O');
+    if (pqCena < 1) pool.push('P','Q');
+    pool.push('R','S','T');
+    const l = rnd(pool);
+    if (l==='O') oUsed++;
+    if (l==='P'||l==='Q') pqCena++;
+    cenaExtra[d] = food(l);
+  });
+
+  // ── COMIDA: Ñ ≥1, PQ ≥1, L ≤1, cereal ≤2 ────────
+  const mOrder = shuf([0,1,2,3,4,5,6]);
+  const comidaExtra = {};
+
+  // Garantías mínimas
+  comidaExtra[mOrder[0]] = food('Ñ');
+  comidaExtra[mOrder[1]] = food(rnd(['P','Q']));
+
+  let lUsed=0, cerUsed=0;
+  for (let i=2; i<7; i++) {
+    const d = mOrder[i];
+    const pool = ['N','N','N','R','S','T'];   // peso mayor a carnes blancas y pescado blanco
+    if (lUsed  < 1) pool.push('L');
+    pool.push('Y');
+    if (cerUsed < 2) pool.push('U','V','W','WW');
+    const l = rnd(pool);
+    if (l==='L') lUsed++;
+    if (['U','V','W','WW'].includes(l)) cerUsed++;
+    comidaExtra[d] = food(l);
+  }
+
+  // ── DEPORTE: 2 cardio + 2 fuerza + 3 descanso ────
+  const dOrder   = shuf([0,1,2,3,4,5,6]);
+  const fuerzaOpts = shuf(['Fuerza de brazos','Fuerza de piernas','Abdominales']);
+  const sportMap = {};
+  sportMap[dOrder[0]] = { name:'Cardio',         cls:'sp-cardio',   icon:'🏃' };
+  sportMap[dOrder[1]] = { name:'Cardio',         cls:'sp-cardio',   icon:'🏃' };
+  sportMap[dOrder[2]] = { name:fuerzaOpts[0],    cls:'sp-fuerza',   icon:'💪' };
+  sportMap[dOrder[3]] = { name:fuerzaOpts[1],    cls:'sp-fuerza',   icon:'💪' };
+  for (let d=0;d<7;d++) {
+    if (!sportMap[d]) sportMap[d] = { name:'Descanso', cls:'sp-descanso', icon:'😴' };
+  }
+
+  // ── CONSTRUIR DÍAS ────────────────────────────────
+  return NAMES.map((_,d) => ({
+    name:      NAMES[d],
+    week:      n,
+    desayuno:  mkDesayuno(),
+    almuerzo:  mkAlmuerzo(),
+    comida:    [food(rnd(['H','I','J','K'])), comidaExtra[d]],
+    merienda:  mkMerienda(),
+    cena:      [food(rnd(['H','I','J'])),    cenaExtra[d]],
+    deporte:   sportMap[d],
+  }));
+}
+
+// ═══════════════════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════════════════
+let plan    = [];
+let current = 0;
+
+function init() {
+  plan = [1,2,3,4].map(generateWeek);
+  render();
+}
+
+function selectWeek(i) {
+  current = i;
+  document.querySelectorAll('.wtab').forEach((t,j) => t.classList.toggle('active', i===j));
+  document.getElementById('weekLabel').textContent = `📅 Semana ${i+1}`;
+  render();
+}
+
+function regenWeek() {
+  plan[current] = generateWeek(current+1);
+  render();
+}
+
+function toggleRules() {
+  const p = document.getElementById('rulesPanel');
+  const a = document.getElementById('rulesArrow');
+  p.classList.toggle('open');
+  a.textContent = p.classList.contains('open') ? '▲' : '▼';
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+const ICONS  = { desayuno:'☀️', almuerzo:'🍎', comida:'🍽️', merienda:'🫐', cena:'🌙' };
+const LABELS = { desayuno:'Desayuno', almuerzo:'Almuerzo', comida:'Comida', merienda:'Merienda', cena:'Cena' };
+
+function chipHTML(f) {
+  return `<span class="chip" style="background:${f.bg};color:${f.tc}">
+    <span class="chip-letter">${f.letter}</span>
+    <span class="chip-food">${f.food}</span>
+  </span>`;
+}
+
+function mealHTML(key, foods) {
+  return `<div class="meal-row">
+    <span class="meal-icon">${ICONS[key]}</span>
+    <div class="meal-body">
+      <div class="meal-title">${LABELS[key]}</div>
+      <div class="chips">${foods.map(chipHTML).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function cardHTML(day, idx) {
+  const meals = ['desayuno','almuerzo','comida','merienda','cena']
+    .map(m => mealHTML(m, day[m])).join('');
+  const sp = day.deporte;
+  const delay = idx * 0.05;
+  return `<div class="day-card" style="animation-delay:${delay}s">
+    <div class="card-head">
+      <span class="day-name">${day.name}</span>
+      <span class="sem-badge">Semana ${day.week}</span>
+    </div>
+    ${meals}
+    <div class="sport-row">
+      <span class="sport-lbl">Deporte</span>
+      <span class="sport-pill ${sp.cls}">${sp.icon} ${sp.name}</span>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const el = document.getElementById('cards');
+  el.innerHTML = plan[current].map(cardHTML).join('');
+  el.scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
